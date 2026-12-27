@@ -1,0 +1,53 @@
+# Release gate for the ranking-model canary used in the README.
+# Run:  peekguard analyze --config examples/canary.yaml --data examples/good_canary.csv.gz
+
+experiment:
+  name: ranker-v2-canary
+  variant_column: variant
+  control: control
+  treatment: treatment
+  allocation: {control: 0.5, treatment: 0.5}   # used to detect sample ratio mismatch
+  unit_column: user_id                          # rejects duplicate units
+  timestamp_column: exposed_at                  # enables `peekguard replay`
+
+analysis:
+  alpha: 0.05                  # family-wise error rate across all metrics
+  correction: bonferroni       # each of the 4 metrics is tested at 0.05 / 4
+  srm_alpha: 0.001
+  planned_sample_size: 50000   # total units; the test is tuned to be sharpest here
+  min_sample_size: 1000        # never decide on fewer units than this
+
+metrics:
+  - name: conversion
+    role: primary
+    type: mean
+    column: converted
+    covariate: pre_orders      # CUPED: pre-experiment data shrinks the variance
+    direction: increase
+    scale: relative
+
+  - name: latency
+    role: guardrail
+    type: mean
+    column: latency_ms
+    direction: decrease
+    scale: relative
+    tolerance: 0.03            # accept at most a 3% latency regression
+
+  - name: error_rate
+    role: guardrail
+    type: ratio
+    numerator: errors
+    denominator: requests
+    direction: decrease
+    scale: relative
+    tolerance: 0.15
+
+  - name: revenue_per_session
+    role: guardrail
+    type: ratio
+    numerator: revenue
+    denominator: sessions
+    direction: increase
+    scale: relative
+    tolerance: 0.05

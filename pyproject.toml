@@ -1,0 +1,128 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "peekguard"
+dynamic = ["version"]
+description = "Statistically rigorous release gates for ML model and feature rollouts: peek at your experiment as often as you like and still trust the verdict."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Raghuveer" }]
+keywords = [
+  "a/b testing",
+  "experimentation",
+  "sequential testing",
+  "always-valid inference",
+  "confidence sequences",
+  "canary analysis",
+  "mlops",
+  "cuped",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Mathematics",
+  "Topic :: Software Development :: Quality Assurance",
+  "Typing :: Typed",
+]
+dependencies = [
+  "numpy>=1.23",
+  "scipy>=1.9",
+  "pandas>=2.0",
+  "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+parquet = ["pyarrow>=12"]
+dev = [
+  "pytest>=8",
+  "pytest-cov>=5",
+  "hypothesis>=6.100",
+  "ruff>=0.17,<0.18",  # pinned so formatting is identical locally and in CI
+  "mypy>=1.10",
+  "pandas-stubs>=2.0",
+  "types-PyYAML>=6.0",
+  "matplotlib>=3.7",
+  "build>=1.2",
+]
+
+[project.scripts]
+peekguard = "peekguard.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Raghu3696/peekguard"
+Issues = "https://github.com/Raghu3696/peekguard/issues"
+
+[tool.hatch.version]
+path = "src/peekguard/_version.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "examples", "docs", "README.md", "LICENSE", "CHANGELOG.md"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/peekguard"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+markers = ["slow: Monte Carlo checks of statistical validity (run by default)"]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["peekguard"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_also = [
+  "if TYPE_CHECKING:",
+  "raise NotImplementedError",
+  "if __name__ == .__main__.:",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+  "E", "W", "F", "I", "B", "UP", "N", "SIM", "C4", "RUF", "PT", "RET", "PL", "NPY", "PD", "D",
+]
+ignore = [
+  "PLR0913",  # analysis functions legitimately take many keyword arguments
+  "PLR2004",  # magic values are fine in statistics code and tests
+  "PLR0911",
+  "PLR0912",
+  "D105",
+  "D107",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "PLR0915", "N802"]
+"examples/**" = ["D"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_unreachable = true
+files = ["src", "tests", "examples"]
+
+[[tool.mypy.overrides]]
+module = ["scipy.*", "matplotlib.*", "pyarrow.*"]
+ignore_missing_imports = true
