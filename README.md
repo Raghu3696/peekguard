@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **Statistically rigorous release gates for ML model and feature rollouts.**
-Check your canary or A/B test as often as you like, from a cron job or every CI run, and still trust the verdict
+Check your canary or A/B test as often as you like, from a cron job or every CI run, and still trust the verdict.
 
 ```console
 $ peekguard analyze --config experiment.yaml --data exposures.csv
